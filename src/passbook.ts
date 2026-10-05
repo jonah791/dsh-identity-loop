@@ -150,7 +150,16 @@ export function fingerprint(value: string): string {
   return createHash('sha256').update(value, 'utf8').digest('hex').slice(0, 12)
 }
 
-/** vault.ps1 退出码 → 语义（§5.9 规则 1：不同场景不得互相掩盖）。 */
+/**
+ * vault.ps1 退出码 → 语义（§5.9 规则 1：不同场景不得互相掩盖）。
+ *
+ * **裁决来源唯一**：脚本成败由**退出码**判定，不解析输出文本里的 JSON 裁决。
+ * 旧模板曾让脚本收尾打印 `{"ok":…}` 再由 `verdictFrom()` 解析——那条路径已消失（脚本模板不在了），
+ * 且其收尾判据 `if (typeof __raw === 'object' && 'ok' in __raw)` **恒假**（execute 体约定返回字符串）
+ * ⇒ 脚本级 `ok:false` 从不生效、失败会被报成成功（`t-ef0af5ff` 缺陷②）。
+ * 当时的修法是「**换判据来源**」而非「修那个恒假分支」；`verdictFrom` 模块随之成为死代码，
+ * 2026-10-06 由 `scan-dead-modules` 判出并删除——**教训留在这里，实现不留**。
+ */
 export function classifyExit(code: number | null): { ok: boolean; kind: string; meaning: string } {
   switch (code) {
     case 0: return { ok: true, kind: 'ok', meaning: '成功' }
