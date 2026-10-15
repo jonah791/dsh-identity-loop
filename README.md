@@ -1,8 +1,42 @@
+<!--
+  DSH 插件生态公约声明（plugin-ecosystem-convention · 组合优先/声明清晰/兼容优先）
+  purpose: 身份闭环：把「一次身份操作」当一等实体——入口物 → 落库凭据 → 以凭据行动 → 沉淀站点知识，四步挂在同一条 opId 下
+  inject: ['tools']
+  tools: idop_begin,idop_entry,idop_mint,idop_stow,idop_use,idop_ledger,idop_settle
+  runtime: host-only
+  envDeps: 见 README「配置」节
+  boundary: 见 README「设计要点」与「生效判据与回退」节
+  compat: cordis ^4.0.1 / dsh-tools >=0.1.0-rc.6
+-->
 # dsh-identity-loop — 身份闭环
+
+<p align="center">
+  <a href="https://github.com/jonah791/dsh-identity-loop"><img src="https://img.shields.io/badge/version-0.1.0-blue" alt="version"></a>
+  <img src="https://img.shields.io/badge/License-MIT-green" alt="license">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6" alt="TypeScript">
+  <img src="https://img.shields.io/badge/tests-57%20passed-brightgreen" alt="tests">
+</p>
 
 把「**一次身份操作**」当一等实体来承载：**拿到入口 → 落库凭据 → 以该凭据行动 → 沉淀站点知识**，四步挂在同一条 `opId` 下闭环——而不是四次互不相识的工具调用。
 
 替换 `dsh-identity-ops` + `dsh-passbook` + `dsh-vault-meta`（16 工具 → 7）。设计依据：`docs/plans/插件融合设计_身份闭环_2026-09-23.md`；权威契约见 [docs/semantic.md](docs/semantic.md)。
+
+## 快速开始
+
+**1) 装依赖**（在目标 profile 的 `package.json` 加 link 依赖）：
+
+```jsonc
+"dsh-identity-loop": "link:E:/alice/self-plugins/dsh-identity-loop"
+```
+
+**2) 挂组合**：
+
+```yaml
+- id: dsh-identity-loop
+  name: dsh-identity-loop
+```
+
+**3) 30 秒验证**：`idop_begin {site, purpose}` → 应返回 opId + 该站已有站点知识简报（**离线，不联网**）
 
 ## 为什么需要新件
 
@@ -59,3 +93,11 @@ node scripts/migrate-site-registry.mjs            # 复制不移动（打印前�
 ## 回退
 
 `plugin_mount dsh-identity-ops` / `dsh-passbook`（旧工具名立刻恢复）；数据面零成本——旧件从未被本件写过，vault 是同一份库、只被按同一套子命令调用。
+
+## 测试
+
+```bash
+cd self-plugins/dsh-identity-loop && npm test
+```
+
+**57 条用例**（跑一次得到）。
